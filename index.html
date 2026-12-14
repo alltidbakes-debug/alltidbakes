@@ -3188,9 +3188,10 @@
       })();
 
       /* カレンダーの月スライダー
-         表示できるのは2026年12月〜2027年2月の3ヶ月だけ。
-         2027年3月以降のデータは将来表示できるようコード内に残し、
+         表示できるのは当月と翌月の2ヶ月だけ（先の予定は変わるため）。
+         それ以外の月のデータはコード内に残し、
          hidden で隠してボタンでも到達できないようにしている。
+         月が変われば、表示範囲も自動で当月・翌月に移る。
          前月／翌月ボタンは月カードの下（説明文・凡例の前）に置き、
          移動先の月を日本語で表示する（例：12月表示中は「1月 ▶」）。
          ボタンは表示中の月パネルごとに置いてあるため、
@@ -3205,15 +3206,26 @@
         var prevBtns = track.querySelectorAll(".cal-prev");
         var nextBtns = track.querySelectorAll(".cal-next");
         var monthLabels = ["12月", "1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
-        var maxIdx = 2; /* 2027年2月まで表示（3月以降はまだ見せない） */
-        var idx = 0;
+        /* パネル0 = 2026年12月。当月と翌月だけ表示する */
+        var now = new Date();
+        var curIdx = (now.getFullYear() - 2026) * 12 + (now.getMonth() + 1 - 12);
+        var minIdx = Math.max(0, Math.min(curIdx, panels.length - 1));
+        var maxIdx = Math.min(minIdx + 1, panels.length - 1);
+        var idx = minIdx;
+        for (var p = 0; p < panels.length; p++) {
+          if (p >= minIdx && p <= maxIdx) {
+            panels[p].removeAttribute("hidden");
+          } else {
+            panels[p].setAttribute("hidden", "");
+          }
+        }
         function render() {
-          track.style.transform = "translateX(" + (-idx * 100) + "%)";
+          track.style.transform = "translateX(" + (-(idx - minIdx) * 100) + "%)";
           viewport.style.height = panels[idx].offsetHeight + "px";
-          var prevLabel = monthLabels[idx > 0 ? idx - 1 : 0];
+          var prevLabel = monthLabels[idx > minIdx ? idx - 1 : minIdx];
           var nextLabel = monthLabels[idx < maxIdx ? idx + 1 : maxIdx];
           Array.prototype.forEach.call(prevBtns, function (btn) {
-            btn.disabled = idx === 0;
+            btn.disabled = idx === minIdx;
             btn.querySelector(".cal-prev-label").textContent = prevLabel;
             btn.setAttribute("aria-label", prevLabel + "を表示");
           });
@@ -3232,7 +3244,7 @@
         }
         function move(dir) {
           var nextIdx = idx + dir;
-          if (nextIdx < 0 || nextIdx > maxIdx) return;
+          if (nextIdx < minIdx || nextIdx > maxIdx) return;
           idx = nextIdx;
           render();
           var panel = panels[idx];
