@@ -437,12 +437,13 @@
         font-family: "Jost", sans-serif; font-size: 13px; letter-spacing: .16em; margin: 0 0 8px;
       }
       .hub-card .hub-ja { margin: 0; font-size: 11.5px; letter-spacing: .06em; color: var(--iron); line-height: 1.8; }
-      /* スマホ版の並び：ONLINE SHOP を一番上で横いっぱい1枠、
+      /* 狭い画面（タブレット等）の並び：ONLINE SHOP を一番上で横いっぱい1枠、
          次の行に LINE RESERVE と INSTAGRAM、
          次の行に CALENDAR と PARKING、
          最後に ACCESS（住所・地図）を横いっぱい1枠。
          PC等の横並びは CALENDAR → LINE RESERVE → ONLINE SHOP →
-         INSTAGRAM → ACCESS → PARKING（HTMLの順そのまま）。 */
+         INSTAGRAM → ACCESS → PARKING（HTMLの順そのまま）。
+         スマホ版（768px以下）では、このボタン群自体を表示しない。 */
       @media (max-width: 900px) {
         .hub-grid { grid-template-columns: repeat(2, 1fr); }
         .hub-grid .hub-card--online { order: 1; grid-column: 1 / -1; }
@@ -451,6 +452,9 @@
         .hub-grid .hub-card--calendar { order: 4; }
         .hub-grid .hub-card--parking { order: 5; }
         .hub-grid .hub-card--access { order: 6; grid-column: 1 / -1; }
+      }
+      @media (max-width: 768px) {
+        .hub { display: none; }
       }
 
       /* ---------- INFORMATION（営業時間・定休日） ---------- */
@@ -1467,11 +1471,6 @@
            1行に収まらず途中で折れるため、字間を詰める */
         .hero .hero-specialty { letter-spacing: .1em; }
         .hero .hero-specialty .sp-en { font-size: 10px; letter-spacing: .12em; text-indent: .12em; }
-        /* クイックアクセス：2列の狭いセルで英語名と日本語説明が
-           あふれて折り返すため、余白と字間を詰める */
-        .hub-card { padding: 26px 10px 24px; }
-        .hub-card .hub-en { font-size: 12.5px; letter-spacing: .16em; }
-        .hub-card .hub-ja { font-size: 11px; letter-spacing: .04em; }
         /* INFORMATION：OPEN 11:00 – 16:00 が帯の幅に収まらないため
            サイズと字間を詰め、帯とセルの左右余白も少し広げる */
         .info-band { padding-left: 14px; padding-right: 14px; }
