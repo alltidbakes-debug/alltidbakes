@@ -1513,6 +1513,81 @@
            現状でも white-space: nowrap で1行に収まり、390px幅でも
            窮屈さはないため変更しない */
       }
+      /* ============================================================
+         改善（2026-12-18）
+         大改造はせず、既存の色・書体・順番・文言・写真・リンク・
+         ヒーローのバランスはそのままに、読みやすさと押しやすさ、
+         ページ内での現在地の分かりやすさだけを少し整える。
+         ============================================================ */
+      :root { --aux: #76736A; } /* 補助文字をほんの少し濃くして、小さい文字も読みやすく */
+      html { scroll-padding-top: calc(var(--header-h) + 16px); }
+      ::selection { background: rgba(140, 109, 70, .28); }
+      a:focus-visible, button:focus-visible {
+        outline: 2px solid var(--crust); outline-offset: 3px;
+      }
+      /* 見出しは行の長さをそろえ、本文は最後の1行だけ短くならないように */
+      .sec-head .sec-en, .bake h3, .parking-head .pk-en, .info-band .info-note { text-wrap: balance; }
+      .hero-sub, .bake .bake-text, .about-text p, .online-sec .online-text,
+      .parking-lead, .insta-sec .insta-text, .info-band .info-note,
+      .cal-lead, .cal-info .cal-note { text-wrap: pretty; }
+
+      /* 押した感触：ボタン類だけ、ほんの少し沈む */
+      .btn, .header-shop, .bake .bake-shop-link, .bake-guide .guide-toggle,
+      .hub-card, .cal-btn { -webkit-tap-highlight-color: transparent; }
+      .btn:active, .header-shop:active, .bake .bake-shop-link:active {
+        transform: translateY(1px);
+      }
+      .header-shop { min-height: 44px; }
+      .online-cat .btn { min-height: 54px; }
+      .bake-guide .guide-toggle { min-height: 52px; }
+      footer .foot-links a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 2px; }
+      .map-frame figcaption a, .pk-map figcaption .pk-zoom-hint { padding: 6px 2px; }
+
+      /* スクロールしたらヘッダーにごく薄い影。写真の上でも境目が分かる */
+      .site-header { transition: box-shadow .3s ease; }
+      .site-header.is-scrolled { box-shadow: 0 10px 28px rgba(41, 40, 37, .08); }
+
+      /* 現在地：メニューとスマホ下部ナビで、今いる場所を焼き色で示す */
+      .site-menu a.is-current { background: var(--canvas); }
+      .site-menu a.is-current .menu-en { color: var(--crust); }
+      .bottom-nav a.is-current { color: var(--crust); }
+      .bottom-nav a { position: relative; }
+      .bottom-nav a.is-current::before {
+        content: ""; position: absolute; top: 0; left: 50%;
+        width: 22px; height: 2px; margin-left: -11px; background: var(--crust);
+      }
+
+      /* カレンダー：今日のマスだけ、焼き色の枠と薄い地色で分かるように */
+      .cal-day.is-today {
+        background: rgba(140, 109, 70, .10);
+        box-shadow: inset 0 0 0 2px var(--crust);
+        position: relative; z-index: 2;
+      }
+      .cal-day.is-today .d { color: var(--btn-hover); font-weight: 500; }
+      .cal-legend .lg-today {
+        display: inline-block; width: 13px; height: 13px; flex: none;
+        border: 2px solid var(--crust); background: rgba(140, 109, 70, .10);
+      }
+      .cal-events li { padding-top: 13px; padding-bottom: 13px; }
+
+      @media (max-width: 768px) {
+        /* スマホではセクションの上下を少し詰めて、次が見える距離に。
+           ヒーローまわり（上の余白・ロゴ・写真）は変えない */
+        .sec { padding: 80px 0; }
+        .info-sec { padding: 72px 0; }
+        .hub { padding: 80px 0; }
+        .sec-head { margin-bottom: 44px; }
+        /* ヒーローの2つのボタンは横いっぱいに積んで、押し間違いを減らす */
+        .hero-actions { max-width: 420px; margin: 0 auto; }
+        .hero-actions .btn { flex: 1 1 100%; min-height: 56px; }
+        .header-shop { min-height: 42px; }
+        .bake .bake-shop-link { min-height: 48px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .site-header { transition: none; }
+        .btn:active, .header-shop:active, .bake .bake-shop-link:active { transform: none; }
+      }
     </style>
       <style>
       /* 画面には出さず、検索エンジンと読み上げにだけ伝える見出し文 */
@@ -3854,6 +3929,62 @@
             btn.focus();
           }
         });
+      })();
+    </script>
+    <script>
+      /* 改善：カレンダーの「今日」と、ページ内の現在地表示。
+         文言・リンク・カレンダーの中身そのものは変えない。 */
+      (function () {
+        var months = { JANUARY:0, FEBRUARY:1, MARCH:2, APRIL:3, MAY:4, JUNE:5,
+                       JULY:6, AUGUST:7, SEPTEMBER:8, OCTOBER:9, NOVEMBER:10, DECEMBER:11 };
+        var now = new Date();
+        document.querySelectorAll(".cal-panel").forEach(function (panel) {
+          var label = panel.querySelector(".cal-month");
+          if (!label) return;
+          var parts = label.textContent.trim().split(/\s+/);
+          if (months[parts[0]] !== now.getMonth() || Number(parts[1]) !== now.getFullYear()) return;
+          panel.querySelectorAll(".cal-day:not(.empty) .d").forEach(function (d) {
+            if (Number(d.textContent) !== now.getDate()) return;
+            var cell = d.closest(".cal-day");
+            cell.classList.add("is-today");
+            cell.setAttribute("aria-label", "今日 " + (now.getMonth() + 1) + "月" + now.getDate() + "日");
+            var legend = panel.querySelector(".cal-legend");
+            if (legend && !legend.querySelector(".lg-today")) {
+              var item = document.createElement("span");
+              item.className = "item";
+              item.innerHTML = '<span class="lg-today" aria-hidden="true"></span>今日';
+              legend.appendChild(item);
+            }
+          });
+        });
+
+        var header = document.querySelector(".site-header");
+        if (header) {
+          var onScroll = function () {
+            header.classList.toggle("is-scrolled", window.scrollY > 8);
+          };
+          window.addEventListener("scroll", onScroll, { passive: true });
+          onScroll();
+        }
+
+        var links = document.querySelectorAll('.site-menu a[href^="#"], .bottom-nav a[href^="#"]');
+        var sections = ["information", "calendar", "bakes", "about", "online", "access", "parking", "instagram"]
+          .map(function (id) { return document.getElementById(id); })
+          .filter(Boolean);
+        if (!links.length || !sections.length || !("IntersectionObserver" in window)) return;
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            var hash = "#" + entry.target.id;
+            links.forEach(function (a) {
+              var current = a.getAttribute("href") === hash;
+              a.classList.toggle("is-current", current);
+              if (current) a.setAttribute("aria-current", "true");
+              else a.removeAttribute("aria-current");
+            });
+          });
+        }, { rootMargin: "-38% 0px -55% 0px" });
+        sections.forEach(function (sec) { observer.observe(sec); });
       })();
     </script>
   </body>
